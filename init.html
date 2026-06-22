@@ -1,0 +1,433 @@
+<html>
+  <title>Calculator</title>
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(145deg, #0f0f1a 0%, #1a1a2e 100%);
+      padding: 1rem;
+    }
+
+    /* ── Calculator Shell ── */
+    .calculator {
+      width: 100%;
+      max-width: 340px;
+      background: #1e1e32;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow:
+        0 30px 60px rgba(0, 0, 0, 0.6),
+        0 0 0 1px rgba(255, 255, 255, 0.06) inset,
+        0 1px 0 rgba(255, 255, 255, 0.08) inset;
+      transition: box-shadow 0.3s ease;
+    }
+
+    .calculator:hover {
+      box-shadow:
+        0 35px 70px rgba(0, 0, 0, 0.7),
+        0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+        0 1px 0 rgba(255, 255, 255, 0.1) inset;
+    }
+
+    /* ── Display ── */
+    .display {
+      width: 100%;
+      height: 80px;
+      background: #12121f;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 20px;
+      font-size: 2.2rem;
+      font-weight: 500;
+      color: #f0f0ff;
+      text-align: right;
+      letter-spacing: 1px;
+      outline: none;
+      caret-color: #7c6cf0;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+        inset 0 4px 12px rgba(0, 0, 0, 0.4);
+      transition: box-shadow 0.25s ease;
+    }
+
+    .display:focus {
+      box-shadow:
+        0 0 0 2px #7c6cf0,
+        inset 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .display::placeholder {
+      color: #3a3a5c;
+      font-weight: 300;
+      font-size: 1.1rem;
+    }
+
+    /* ── Button Grid ── */
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    /* ── Individual Buttons ── */
+    button {
+      height: 60px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.4rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: #2a2a44;
+      color: #e0e0f0;
+      box-shadow:
+        0 4px 0 #14142a,
+        0 6px 12px rgba(0, 0, 0, 0.3);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      position: relative;
+    }
+
+    button:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #14142a, 0 4px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Hover lift (non-active) */
+    @media (hover: hover) {
+      button:hover:not(:active) {
+        filter: brightness(1.25);
+        transform: translateY(-1px);
+        box-shadow:
+          0 5px 0 #14142a,
+          0 8px 16px rgba(0, 0, 0, 0.4);
+      }
+    }
+
+    /* ── Number Buttons ── */
+    button.num {
+      background: #2e2e4a;
+    }
+
+    /* ── Operator Buttons ── */
+    button.op {
+      background: #3d2e6e;
+      color: #b8aaf0;
+    }
+
+    /* ── Equals Button ── */
+    button.equals {
+      background: #7c6cf0;
+      color: #ffffff;
+      box-shadow:
+        0 4px 0 #4d3fb0,
+        0 6px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    button.equals:active {
+      box-shadow: 0 1px 0 #4d3fb0, 0 4px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    /* ── Clear / Special Buttons ── */
+    button.clear {
+      background: #5c2e3e;
+      color: #f0a0b0;
+    }
+
+    button.special {
+      background: #2a3a4a;
+      color: #80b8d8;
+    }
+
+    /* ── Span 2 Columns (C button) ── */
+    button.span-two {
+      grid-column: span 2;
+    }
+
+    /* ── Keyboard Hint ── */
+    .hint {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 0.72rem;
+      color: #4a4a6a;
+      letter-spacing: 0.3px;
+      user-select: none;
+    }
+
+    .hint kbd {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: #2a2a44;
+      color: #8888aa;
+      font-family: inherit;
+      font-size: 0.68rem;
+      border: 1px solid #3a3a5a;
+      margin: 0 1px;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 400px) {
+      .calculator { padding: 16px; }
+      .display { height: 64px; font-size: 1.7rem; padding: 8px 14px; }
+      .buttons { gap: 8px; margin-top: 14px; }
+      button { height: 50px; font-size: 1.2rem; border-radius: 11px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="calculator">
+  <!-- Display -->
+  <input
+    type="text"
+    class="display"
+    id="display"
+    placeholder="0"
+    inputmode="none"
+    readonly
+    aria-label="Calculator display"
+  >
+
+  <!-- Button Grid -->
+  <div class="buttons">
+    <!-- Row 1 -->
+    <button class="clear span-two" data-action="clear">C</button>
+    <button class="special" data-action="delete">⌫</button>
+    <button class="op" data-action="operator">÷</button>
+
+    <!-- Row 2 -->
+    <button class="num" data-value="7">7</button>
+    <button class="num" data-value="8">8</button>
+    <button class="num" data-value="9">9</button>
+    <button class="op" data-action="operator">×</button>
+
+    <!-- Row 3 -->
+    <button class="num" data-value="4">4</button>
+    <button class="num" data-value="5">5</button>
+    <button class="num" data-value="6">6</button>
+    <button class="op" data-action="operator">−</button>
+
+    <!-- Row 4 -->
+    <button class="num" data-value="1">1</button>
+    <button class="num" data-value="2">2</button>
+    <button class="num" data-value="3">3</button>
+    <button class="op" data-action="operator">+</button>
+
+    <!-- Row 5 -->
+    <button class="num span-two" data-value="0">0</button>
+    <button class="num" data-value=".">.</button>
+    <button class="equals" data-action="calculate">=</button>
+  </div>
+
+  <div class="hint">
+    Keyboard support: <kbd>0-9</kbd> <kbd>.</kbd> <kbd>+</kbd> <kbd>-</kbd>
+    <kbd>*</kbd> <kbd>/</kbd> <kbd>Enter</kbd> <kbd>Esc</kbd> <kbd>Backspace</kbd>
+  </div>
+</div>
+
+<script>
+  // ─── DOM References ───────────────────────────────────────────
+  const display = document.getElementById('display');
+  const buttons = document.querySelectorAll('button');
+
+  // ─── State ────────────────────────────────────────────────────
+  // We keep a simple expression string; evaluate it with Function
+  // (safe enough in a local calculator context).
+  let expression = '';
+
+  // ─── Core Functions ───────────────────────────────────────────
+
+  /** Update the display to match current expression. */
+  function updateDisplay() {
+    display.value = expression || '0';
+  }
+
+  /** Append a value (number or decimal point). */
+  function appendValue(value) {
+    // Prevent multiple dots in a single number
+    if (value === '.') {
+      const tokens = expression.split(/[\+\-\×\÷\/]/);
+      const lastToken = tokens[tokens.length - 1];
+      if (lastToken.includes('.')) return;
+      // If expression is empty or ends with an operator, prefix with "0"
+      if (expression === '' || /[\+\-\×\÷\/]$/.test(expression)) {
+        expression += '0';
+      }
+    }
+    expression += value;
+    updateDisplay();
+  }
+
+  /** Append an operator (converting display symbols to JS-safe chars). */
+  function appendOperator(op) {
+    // Replace last operator if user taps another
+    if (/[\+\-\×\÷\/]$/.test(expression)) {
+      expression = expression.slice(0, -1);
+    }
+    // Don't allow operator at the very start (except minus for negative numbers)
+    if (expression === '' && op !== '−') {
+      return;
+    }
+    expression += op;
+    updateDisplay();
+  }
+
+  /** Evaluate the expression and show the result. */
+  function calculate() {
+    if (!expression) return;
+    try {
+      // Convert display operators to JS equivalents
+      let sanitized = expression
+        .replace(/×/g, '*')
+        .replace(/÷/g, '/')
+        .replace(/−/g, '-');
+
+      // Basic safety: only allow digits, operators, parens, and dot
+      if (!/^[\d+\-*/().%\s]+$/.test(sanitized)) {
+        throw new Error('Invalid expression');
+      }
+
+      // Use Function constructor for evaluation (no eval)
+      const result = new Function(`return (${sanitized})`)();
+
+      // Handle division by zero and invalid results
+      if (result === Infinity || result === -Infinity || (typeof result === 'number' && !isFinite(result))) {
+        display.value = 'Error';
+        expression = '';
+        return;
+      }
+
+      if (isNaN(result)) {
+        display.value = 'Error';
+        expression = '';
+        return;
+      }
+
+      // Format the result
+      const formatted = Number.isInteger(result)
+        ? result.toString()
+        : parseFloat(result.toFixed(10)).toString();
+
+      expression = formatted;
+      updateDisplay();
+    } catch (_) {
+      display.value = 'Error';
+      expression = '';
+    }
+  }
+
+  /** Clear everything. */
+  function clearAll() {
+    expression = '';
+    updateDisplay();
+  }
+
+  /** Delete the last character. */
+  function deleteLast() {
+    expression = expression.slice(0, -1);
+    updateDisplay();
+  }
+
+  // ─── Button Click Handler ─────────────────────────────────────
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const action = btn.dataset.action;
+      const value = btn.dataset.value;
+
+      switch (action) {
+        case 'clear':
+          clearAll();
+          break;
+        case 'delete':
+          deleteLast();
+          break;
+        case 'operator':
+          appendOperator(btn.textContent);
+          break;
+        case 'calculate':
+          calculate();
+          break;
+        default:
+          // Number or decimal
+          if (value !== undefined) appendValue(value);
+          break;
+      }
+      display.focus();
+    });
+  });
+
+  // ─── Keyboard Support ─────────────────────────────────────────
+  document.addEventListener('keydown', (e) => {
+    const key = e.key;
+
+    // Numbers and decimal
+    if (/^[0-9]$/.test(key)) {
+      e.preventDefault();
+      appendValue(key);
+      return;
+    }
+
+    if (key === '.') {
+      e.preventDefault();
+      appendValue('.');
+      return;
+    }
+
+    // Operators — map keyboard to display symbols
+    switch (key) {
+      case '+':
+        e.preventDefault();
+        appendOperator('+');
+        break;
+      case '-':
+        e.preventDefault();
+        appendOperator('−');
+        break;
+      case '*':
+        e.preventDefault();
+        appendOperator('×');
+        break;
+      case '/':
+        e.preventDefault();
+        appendOperator('÷');
+        break;
+    }
+
+
+    // Evaluate
+    if (key === 'Enter' || key === '=') {
+      e.preventDefault();
+      calculate();
+    }
+
+    // Clear
+    if (key === 'Escape' || key === 'c' || key === 'C') {
+      e.preventDefault();
+      clearAll();
+    }
+
+    // Backspace
+    if (key === 'Backspace') {
+      e.preventDefault();
+      deleteLast();
+    }
+  });
+
+  // Focus display on load for instant keyboard use
+  display.focus();
+</script>
+
+</body>
+</html>
